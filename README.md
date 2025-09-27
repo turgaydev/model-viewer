@@ -12,6 +12,3 @@ Upload your own model, orbit around it, auto-rotate, reset view, and export scre
 ## Tech
 - HTML + Tailwind CSS (CDN)
 - [@google/model-viewer](https://github.com/google/model-viewer)
-
-## Live Demo
-[View on GitHub Pages](https://turgaydev.github.io/model-viewer/)
