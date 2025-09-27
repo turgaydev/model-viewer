@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>3D Model Viewer — Turgay</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+  <header class="max-w-6xl mx-auto px-6 py-6">
+    <h1 class="text-2xl font-semibold">3D Model Viewer</h1>
+    <p class="text-slate-400">GLB/GLTF dosyalarını tarayıcıda görüntüleyin.</p>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-6 grid gap-6">
+    <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 flex flex-wrap gap-3 items-center">
+      <label class="inline-flex items-center gap-2">
+        <span class="text-sm text-slate-300">Model yükle:</span>
+        <input id="fileInput" type="file" accept=".glb,.gltf" class="text-sm" />
+      </label>
+
+      <button id="resetBtn" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm">
+        Reset View
+      </button>
+      <button id="screenshotBtn" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm">
+        Screenshot
+      </button>
+
+      <label class="ml-auto inline-flex items-center gap-2">
+        <input id="autoRotate" type="checkbox" class="accent-white" />
+        <span class="text-sm text-slate-300">Auto-rotate</span>
+      </label>
+    </div>
+
+    <div class="aspect-[16/9] bg-slate-900/60 border border-slate-800 rounded-2xl overflow-hidden">
+      <model-viewer id="viewer"
+        camera-controls
+        touch-action="pan-y"
+        shadow-intensity="1"
+        exposure="1"
+        environment-image="neutral"
+        ar
+        style="width:100%; height:100%; background:transparent;">
+      </model-viewer>
+    </div>
+  </main>
+
+  <script>
+    const viewer = document.getElementById('viewer');
+    const fileInput = document.getElementById('fileInput');
+    const autoRotate = document.getElementById('autoRotate');
+    const resetBtn = document.getElementById('resetBtn');
+    const screenshotBtn = document.getElementById('screenshotBtn');
+
+    fileInput.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      viewer.src = url;
+      viewer.dismissPoster();
+    });
+
+    autoRotate.addEventListener('change', () => {
+      viewer.autoRotate = autoRotate.checked;
+    });
+
+    resetBtn.addEventListener('click', () => {
+      viewer.resetTurntableRotation(0);
+      viewer.cameraOrbit = '0deg 75deg 2.5m';
+      viewer.fieldOfView = '45deg';
+    });
+
+    screenshotBtn.addEventListener('click', async () => {
+      const blob = await viewer.toBlob({ mimeType: 'image/png' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'screenshot.png';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+  </script>
+</body>
+</html>
